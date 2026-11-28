@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251b">
+<title>今日使う選手はこれだ｜4-3-3ルーレット</title>
+<style>
+:root{color-scheme:dark;--bg:#08140e;--panel:#12271c;--line:#355b42;--green:#b7f477;--muted:#b7c8ba}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#234a30 0,#0c1d13 48%,#08140e 100%);color:#f5f8f2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1080px,calc(100% - 24px));margin:auto;padding:24px 0 40px}
+header{text-align:center;margin-bottom:22px}.eyebrow{font-size:12px;letter-spacing:.2em;color:var(--green);font-weight:800}
+h1{font-size:clamp(27px,5vw,44px);margin:8px 0}.sub{color:var(--muted);margin:0;font-size:14px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.panel{background:#12271cee;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 34px #0004}
+h2{font-size:18px;margin:0 0 8px}.hint{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+.head,.entry{display:grid;grid-template-columns:minmax(0,1fr) 105px 40px;gap:7px;align-items:center}
+.head{font-size:12px;color:var(--muted);padding:0 2px 7px}
+#entries{display:grid;gap:8px}
+.entry input,.entry select{width:100%;min-width:0;padding:11px 9px;border-radius:10px;border:1px solid #45634c;background:#09180f;color:#fff;font-size:15px}
+.entry input:focus,.entry select:focus{outline:2px solid var(--green);outline-offset:1px}
+.remove{height:40px;border:1px solid #75443d;border-radius:9px;background:#351e1a;color:#ffd0c8;font-size:22px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+button{font:inherit;font-weight:750;cursor:pointer;touch-action:manipulation}
+.add{padding:11px 15px;border:1px dashed #8cbd68;border-radius:10px;background:#203c29;color:var(--green);font-size:15px}
+.reset{padding:10px 13px;border:1px solid #657568;border-radius:10px;background:transparent;color:#d1dbd2}
+#status{min-height:22px;margin:10px 2px 0;font-size:12px;color:var(--muted)}
+.draw{width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#aaf06a,#dcff9d);color:#132411;font-size:18px}
+.pitchbox{padding:13px;border-radius:13px;background:#1d673c;border:1px solid #70a66e}
+.pitch{min-height:530px;border:1px solid #c5e1b4;border-radius:8px;padding:12px 5px;display:flex;flex-direction:column;justify-content:space-around;background:repeating-linear-gradient(0deg,#267344 0,#267344 65px,#2c7a49 65px,#2c7a49 130px);position:relative}
+.pitch:before{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid #c5e1b488}
+.pitch:after{content:"";position:absolute;width:105px;height:105px;border:1px solid #c5e1b488;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.pitchlabel{text-align:center;z-index:1;color:#e3f4d9;font-size:10px;font-weight:800;letter-spacing:.18em}
+.line{display:flex;justify-content:space-evenly;align-items:center;gap:4px;position:relative;z-index:1}
+.slot{width:24%;max-width:108px;min-height:66px;padding:6px 3px;border:1px solid #e5f5d5aa;border-radius:10px;background:#092c1cE8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.slot .pos{font-size:10px;color:#d7f3bf;font-weight:800}.slot .name{font-size:13px;font-weight:800;overflow-wrap:anywhere;line-height:1.25;margin-top:4px}
+.slot.empty .name{color:#c5d9c4;font-weight:500}.slot.gk{width:34%}
+#result{font-size:13px;color:var(--muted);text-align:center;line-height:1.6;margin:12px 0 0}
+@media(max-width:760px){.columns{grid-template-columns:1fr}main{width:calc(100% - 18px);padding-top:18px}.panel{padding:15px}.pitch{min-height:510px}}
+@media(max-width:360px){.head,.entry{grid-template-columns:minmax(0,1fr) 88px 36px;gap:5px}.entry input,.entry select{font-size:13px;padding:10px 6px}.remove{height:38px}.slot .name{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">MATCHDAY RANDOMIZER</div><h1>今日使う選手はこれだ</h1><p class="sub">登録した選手から4-3-3のスタメン11人をランダム選出！</p></header>
+<div class="columns">
+<section class="panel">
+<h2>選手を登録</h2>
+<p class="hint">選手名とポジションを入力してください。「どこでも」は全ポジションの抽選対象です。入力内容は自動保存されます。</p>
+<div class="head"><span>選手名</span><span>ポジション</span><span></span></div>
+<div id="entries"></div>
+<div class="controls">
+<button type="button" class="add" id="addButton">＋ 選手を追加</button>
+<button type="button" class="reset" id="resetButton">登録をリセット</button>
+</div>
+<div id="status" aria-live="polite">入力内容はこのブラウザに保存されます。</div>
+<button type="button" class="draw" id="drawButton">⚽ 決める！</button>
+</section>
+<section class="panel">
+<h2>今日のスタメン　 <small style="color:#b7f477">4 - 3 - 3</small></h2>
+<div class="pitchbox"><div class="pitch">
+<div class="pitchlabel">FORWARD</div>
+<div class="line" id="fw">
+<div class="slot empty"><span class="pos">LW</span><span class="name">---</span></div><div class="slot empty"><span class="pos">CF</span><span class="name">---</span></div><div class="slot empty"><span class="pos">RW</span><span class="name">---</span></div>
+</div>
+<div class="line" id="mf">
+<div class="slot empty"><span class="pos">CM</span><span class="name">---</span></div><div class="slot empty"><span class="pos">DM</span><span class="name">---</span></div><div class="slot empty"><span class="pos">CM</span><span class="name">---</span></div>
+</div>
+<div class="line" id="df">
+<div class="slot empty"><span class="pos">LB</span><span class="name">---</span></div><div class="slot empty"><span class="pos">CB</span><span class="name">---</span></div><div class="slot empty"><span class="pos">CB</span><span class="name">---</span></div><div class="slot empty"><span class="pos">RB</span><span class="name">---</span></div>
+</div>
+<div class="line" id="gk"><div class="slot empty gk"><span class="pos">GK</span><span class="name">---</span></div></div>
+<div class="pitchlabel">GOAL</div>
+</div></div>
+<p id="result">選手を登録して「決める！」を押してください。</p>
+</section>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+var STORAGE_KEY="todayPlayerRoulette_v2";
+var entries=document.getElementById("entries");
+var status=document.getElementById("status");
+var result=document.getElementById("result");
+var players=[];
+var nextId=1;
+var options=[["ANY","どこでも"],["GK","GK"],["DF","DF"],["MF","MF"],["FW","FW"]];
+
+function save(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(players));status.textContent="✓ 自動保存しました";}
+  catch(e){status.textContent="保存できません。ブラウザのプライベート設定などをご確認ください。";}
+}
+function addPlayer(name,pos){
+  players.push({id:nextId++,name:name||"",pos:pos||"ANY"});
+  render();
+  save();
+  var inputs=entries.querySelectorAll("input");
+  if(inputs.length) inputs[inputs.length-1].focus();
+}
+function render(){
+  entries.innerHTML="";
+  if(players.length===0){
+    var empty=document.createElement("p");
+    empty.className="hint";empty.style.textAlign="center";
+    empty.textContent="選手がまだ登録されていません。「＋ 選手を追加」を押してください。";
+    entries.appendChild(empty);return;
+  }
+  players.forEach(function(player,index){
+    var row=document.createElement("div");row.className="entry";
+    var input=document.createElement("input");input.type="text";input.placeholder="選手名";input.value=player.name;input.setAttribute("aria-label","選手"+(index+1)+"の名前");
+    input.addEventListener("input",function(){player.name=input.value;save();});
+    var select=document.createElement("select");select.setAttribute("aria-label","選手"+(index+1)+"のポジション");
+    options.forEach(function(item){var op=document.createElement("option");op.value=item[0];op.textContent=item[1];if(item[0]===player.pos)op.selected=true;select.appendChild(op);});
+    select.addEventListener("change",function(){player.pos=select.value;save();});
+    var remove=document.createElement("button");remove.type="button";remove.className="remove";remove.textContent="×";remove.setAttribute("aria-label","この選手を削除");
+    remove.addEventListener("click",function(){players=players.filter(function(p){return p.id!==player.id;});render();save();});
+    row.appendChild(input);row.appendChild(select);row.appendChild(remove);entries.appendChild(row);
+  });
+}
+function shuffled(items){
+  var a=items.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function choose(position,count,used){
+  var exact=shuffled(players.filter(function(p){return p.name.trim()&&p.pos===position&&!used[p.id];}));
+  var any=shuffled(players.filter(function(p){return p.name.trim()&&p.pos==="ANY"&&!used[p.id];}));
+  var chosen=exact.concat(any).slice(0,count);
+  chosen.forEach(function(p){used[p.id]=true;});
+  return chosen;
+}
+function put(lineId,chosen){
+  var slots=document.getElementById(lineId).querySelectorAll(".slot");
+  slots.forEach(function(slot,i){
+    var name=slot.querySelector(".name");
+    name.textContent=chosen[i]?chosen[i].name.trim():"未選出";
+    slot.classList.toggle("empty",!chosen[i]);
+  });
+}
+function draw(){
+  var used={};
+  var g=choose("GK",1,used),d=choose("DF",4,used),m=choose("MF",3,used),f=choose("FW",3,used);
+  put("gk",g);put("df",d);put("mf",m);put("fw",f);
+  var missing=1-g.length+4-d.length+3-m.length+3-f.length;
+  result.textContent=missing>0?"あと"+missing+"人必要です。不足ポジションに合う選手か「どこでも」の選手を追加してください。":"スタメン決定！「決める！」を押すと何度でも再抽選できます。";
+}
+document.getElementById("addButton").addEventListener("click",function(){addPlayer("","ANY");});
+document.getElementById("drawButton").addEventListener("click",draw);
+document.getElementById("resetButton").addEventListener("click",function(){
+  if(!window.confirm("登録した選手をすべて削除しますか？"))return;
+  players=[];try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  render();
+  document.querySelectorAll(".slot").forEach(function(slot){slot.classList.add("empty");slot.querySelector(".name").textContent="---";});
+  result.textContent="選手を登録して「決める！」を押してください。";
+  status.textContent="登録内容をリセットしました。";
+});
+try{
+  var saved=localStorage.getItem(STORAGE_KEY);
+  if(saved){var parsed=JSON.parse(saved);if(Array.isArray(parsed)){players=parsed.filter(function(p){return p&&typeof p.name==="string"&&options.some(function(o){return o[0]===p.pos;});}).map(function(p){return{id:nextId++,name:p.name,pos:p.pos};});}}
+}catch(e){players=[];}
+render();
+})();
+</script>
+</body>
+</html>
